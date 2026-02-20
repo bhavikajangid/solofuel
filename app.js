@@ -1,448 +1,887 @@
-const STORAGE_KEY = "solofuel_state_v1";
+/* global angular */
 
-const recipeLibrary = [
-  {
-    name: "Greek Yogurt Berry Bowl",
-    calories: 320,
-    protein: 24,
-    ingredients: ["greek yogurt", "berries", "oats", "honey"],
-    moodTags: ["low-energy", "normal"],
-    cycleTags: ["follicular", "ovulatory"],
-    dietTags: ["vegetarian", "high-protein"],
-  },
-  {
-    name: "Lentil Spinach Curry",
-    calories: 520,
-    protein: 26,
-    ingredients: ["lentils", "spinach", "onion", "tomato", "garlic"],
-    moodTags: ["stressed", "normal"],
-    cycleTags: ["menstrual", "luteal"],
-    dietTags: ["vegan", "vegetarian"],
-  },
-  {
-    name: "Salmon Rice Power Bowl",
-    calories: 610,
-    protein: 39,
-    ingredients: ["salmon", "rice", "avocado", "cucumber", "soy sauce"],
-    moodTags: ["active", "normal"],
-    cycleTags: ["ovulatory", "follicular"],
-    dietTags: ["pescatarian", "high-protein"],
-  },
-  {
-    name: "Egg Veggie Scramble",
-    calories: 410,
-    protein: 28,
-    ingredients: ["eggs", "spinach", "bell pepper", "onion", "cheese"],
-    moodTags: ["low-energy", "active", "normal"],
-    cycleTags: ["all"],
-    dietTags: ["vegetarian", "high-protein"],
-  },
-  {
-    name: "Tofu Peanut Noodles",
-    calories: 560,
-    protein: 25,
-    ingredients: ["tofu", "rice noodles", "peanut butter", "carrot", "soy sauce"],
-    moodTags: ["social", "active", "normal"],
-    cycleTags: ["luteal", "follicular"],
-    dietTags: ["vegan", "vegetarian"],
-  },
-  {
-    name: "Chicken Quinoa Salad",
-    calories: 540,
-    protein: 43,
-    ingredients: ["chicken", "quinoa", "lettuce", "tomato", "olive oil"],
-    moodTags: ["active", "normal", "social"],
-    cycleTags: ["all"],
-    dietTags: ["high-protein"],
-  },
-];
+angular
+  .module("solofuelApp", [])
+  .factory("StateService", function ($window) {
+    const STORAGE_KEY = "solofuel_state_v3";
 
-const state = loadState();
+    const recipeLibrary = [
+      {
+        name: "Shakshuka Egg Skillet",
+        calories: 430,
+        protein: 24,
+        ingredients: ["eggs", "tomato", "onion", "garlic", "olive oil"],
+        image:
+          "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=900&q=80",
+        cuisineTags: ["mediterranean"],
+        cycleTags: ["all", "follicular"],
+        dietTags: ["vegetarian", "eggitarian", "high-protein"],
+      },
+      {
+        name: "Tofu Veg Noodle Bowl",
+        calories: 510,
+        protein: 26,
+        ingredients: ["tofu", "noodles", "soy sauce", "carrot", "spring onion"],
+        image:
+          "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80",
+        cuisineTags: ["chinese", "japanese"],
+        cycleTags: ["luteal", "menstrual"],
+        dietTags: ["vegan", "vegetarian"],
+      },
+      {
+        name: "Mediterranean Chickpea Bowl",
+        calories: 540,
+        protein: 23,
+        ingredients: ["chickpea", "cucumber", "tomato", "feta", "olive oil"],
+        image:
+          "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80",
+        cuisineTags: ["mediterranean"],
+        cycleTags: ["all"],
+        dietTags: ["vegan", "vegetarian", "eggitarian"],
+      },
+      {
+        name: "Chicken Rice Stir Fry",
+        calories: 620,
+        protein: 40,
+        ingredients: ["chicken", "rice", "soy sauce", "broccoli", "ginger"],
+        image:
+          "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80",
+        cuisineTags: ["chinese"],
+        cycleTags: ["ovulatory", "follicular"],
+        dietTags: ["high-protein"],
+      },
+      {
+        name: "Paneer Tikka Bowl",
+        calories: 580,
+        protein: 34,
+        ingredients: ["paneer", "yogurt", "onion", "capsicum", "spices"],
+        image:
+          "https://images.unsplash.com/photo-1604908811370-10d57d7ec7df?auto=format&fit=crop&w=900&q=80",
+        cuisineTags: ["indian"],
+        cycleTags: ["all", "luteal"],
+        dietTags: ["vegetarian", "eggitarian", "high-protein"],
+      },
+      {
+        name: "Salmon Sushi Bowl",
+        calories: 590,
+        protein: 38,
+        ingredients: ["salmon", "rice", "cucumber", "avocado", "soy sauce"],
+        image:
+          "https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=900&q=80",
+        cuisineTags: ["japanese"],
+        cycleTags: ["ovulatory", "follicular"],
+        dietTags: ["pescatarian", "high-protein"],
+      },
+    ];
 
-const profileForm = document.getElementById("profile-form");
-const inventoryForm = document.getElementById("inventory-form");
-const cookLogForm = document.getElementById("cook-log-form");
-const importForm = document.getElementById("import-form");
-const tabPlanner = document.getElementById("tab-planner");
-const tabProgress = document.getElementById("tab-progress");
-const plannerPanel = document.getElementById("planner-panel");
-const progressPanel = document.getElementById("progress-panel");
-const monthPrevButton = document.getElementById("month-prev");
-const monthNextButton = document.getElementById("month-next");
-
-let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-
-profileForm.addEventListener("submit", onSaveProfile);
-inventoryForm.addEventListener("submit", onAddInventory);
-cookLogForm.addEventListener("submit", onLogMeal);
-importForm.addEventListener("submit", onImportRecipe);
-tabPlanner.addEventListener("click", () => setActiveTab("planner"));
-tabProgress.addEventListener("click", () => setActiveTab("progress"));
-monthPrevButton.addEventListener("click", () => moveCalendarMonth(-1));
-monthNextButton.addEventListener("click", () => moveCalendarMonth(1));
-
-renderAll();
-
-function loadState() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return defaultState();
-  try {
-    const parsed = JSON.parse(raw);
-    return { ...defaultState(), ...parsed };
-  } catch (_err) {
-    return defaultState();
-  }
-}
-
-function defaultState() {
-  return {
-    profile: {
-      calorieGoal: 2000,
-      proteinGoal: 100,
-      dietaryPreference: "none",
-      mood: "normal",
-      cyclePhase: "none",
-    },
-    inventory: [],
-    cookLog: [],
-    imports: [],
-  };
-}
-
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function onSaveProfile(event) {
-  event.preventDefault();
-  state.profile = {
-    calorieGoal: Number(document.getElementById("calorie-goal").value),
-    proteinGoal: Number(document.getElementById("protein-goal").value),
-    dietaryPreference: document.getElementById("dietary-preference").value,
-    mood: document.getElementById("mood").value,
-    cyclePhase: document.getElementById("cycle-phase").value,
-  };
-  saveState();
-  renderAll();
-}
-
-function onAddInventory(event) {
-  event.preventDefault();
-  const input = document.getElementById("inventory-item");
-  const item = input.value.trim().toLowerCase();
-  if (!item) return;
-  if (!state.inventory.includes(item)) state.inventory.push(item);
-  input.value = "";
-  saveState();
-  renderInventory();
-  renderRecipes();
-}
-
-function onLogMeal(event) {
-  event.preventDefault();
-  const name = document.getElementById("log-name").value.trim();
-  const calories = Number(document.getElementById("log-calories").value);
-  const protein = Number(document.getElementById("log-protein").value);
-  if (!name) return;
-  state.cookLog.unshift({
-    name,
-    calories,
-    protein,
-    at: new Date().toISOString(),
-  });
-  cookLogForm.reset();
-  saveState();
-  renderCookLog();
-  renderProgress();
-  renderCalendar();
-  renderDailyHistory();
-}
-
-function onImportRecipe(event) {
-  event.preventDefault();
-  const title = document.getElementById("import-title").value.trim();
-  const url = document.getElementById("import-url").value.trim();
-  if (!title || !url) return;
-  const isValid = /^https:\/\/(www\.)?(youtube\.com|youtu\.be|instagram\.com)\//.test(url);
-  if (!isValid) {
-    alert("Please use a valid YouTube or Instagram URL.");
-    return;
-  }
-  state.imports.unshift({ title, url });
-  importForm.reset();
-  saveState();
-  renderImports();
-}
-
-function renderAll() {
-  renderProfile();
-  renderInventory();
-  renderRecipes();
-  renderCookLog();
-  renderProgress();
-  renderImports();
-  renderCalendar();
-  renderDailyHistory();
-}
-
-function renderProfile() {
-  document.getElementById("calorie-goal").value = state.profile.calorieGoal;
-  document.getElementById("protein-goal").value = state.profile.proteinGoal;
-  document.getElementById("dietary-preference").value = state.profile.dietaryPreference;
-  document.getElementById("mood").value = state.profile.mood;
-  document.getElementById("cycle-phase").value = state.profile.cyclePhase;
-  document.getElementById("calories-goal-display").textContent = state.profile.calorieGoal;
-  document.getElementById("protein-goal-display").textContent = state.profile.proteinGoal;
-}
-
-function renderInventory() {
-  const list = document.getElementById("inventory-list");
-  list.innerHTML = "";
-  state.inventory.forEach((item) => {
-    const li = document.createElement("li");
-    const label = document.createElement("span");
-    label.textContent = item;
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.textContent = "Remove";
-    remove.className = "ghost";
-    remove.addEventListener("click", () => {
-      state.inventory = state.inventory.filter((x) => x !== item);
-      saveState();
-      renderInventory();
-      renderRecipes();
-    });
-    li.append(label, remove);
-    list.appendChild(li);
-  });
-}
-
-function renderRecipes() {
-  const container = document.getElementById("recipe-list");
-  container.innerHTML = "";
-  const suggested = getRecipeSuggestions().slice(0, 6);
-  if (!suggested.length) {
-    container.innerHTML = "<p>No matching recipes yet. Add more inventory items.</p>";
-    return;
-  }
-
-  suggested.forEach(({ recipe, score, inventoryMatch }) => {
-    const card = document.createElement("article");
-    card.className = "recipe";
-    const canCook = inventoryMatch >= Math.max(2, Math.ceil(recipe.ingredients.length / 2));
-    card.innerHTML = `
-      <h3>${recipe.name}</h3>
-      <p>${recipe.calories} kcal • ${recipe.protein}g protein</p>
-      <p>Inventory match: ${inventoryMatch}/${recipe.ingredients.length}</p>
-      <p class="tiny">Ingredients: ${recipe.ingredients.join(", ")}</p>
-      <p class="tiny">Relevance score: ${score}</p>
-      <button ${canCook ? "" : "disabled"}>Cook This</button>
-    `;
-    const button = card.querySelector("button");
-    button.addEventListener("click", () => {
-      state.cookLog.unshift({
-        name: recipe.name,
-        calories: recipe.calories,
-        protein: recipe.protein,
-        at: new Date().toISOString(),
-      });
-      saveState();
-      renderCookLog();
-      renderProgress();
-      renderCalendar();
-      renderDailyHistory();
-    });
-    container.appendChild(card);
-  });
-}
-
-function getRecipeSuggestions() {
-  const { dietaryPreference, mood, cyclePhase, calorieGoal, proteinGoal } = state.profile;
-  return recipeLibrary
-    .filter((recipe) => matchesDiet(recipe, dietaryPreference))
-    .map((recipe) => {
-      const inventoryMatch = recipe.ingredients.filter((i) => state.inventory.includes(i)).length;
-      let score = inventoryMatch * 3;
-      if (recipe.moodTags.includes(mood)) score += 3;
-      if (cyclePhase !== "none" && (recipe.cycleTags.includes(cyclePhase) || recipe.cycleTags.includes("all"))) {
-        score += 2;
-      }
-      if (proteinGoal >= 120 && recipe.protein >= 30) score += 2;
-      if (calorieGoal <= 1800 && recipe.calories <= 500) score += 1;
-      return { recipe, score, inventoryMatch };
-    })
-    .sort((a, b) => b.score - a.score);
-}
-
-function matchesDiet(recipe, preference) {
-  if (preference === "none") return true;
-  if (preference === "high-protein") return recipe.protein >= 25;
-  return recipe.dietTags.includes(preference);
-}
-
-function renderCookLog() {
-  const list = document.getElementById("cook-log-list");
-  list.innerHTML = "";
-  state.cookLog.forEach((entry, index) => {
-    const li = document.createElement("li");
-    const date = new Date(entry.at);
-    li.innerHTML = `
-      <span>
-        <strong>${entry.name}</strong>
-        <small>${date.toLocaleString()}</small>
-      </span>
-      <span>${entry.calories} kcal, ${entry.protein}g</span>
-      <button class="ghost" type="button">Delete</button>
-    `;
-    li.querySelector("button").addEventListener("click", () => {
-      state.cookLog.splice(index, 1);
-      saveState();
-      renderCookLog();
-      renderProgress();
-      renderCalendar();
-      renderDailyHistory();
-    });
-    list.appendChild(li);
-  });
-}
-
-function renderProgress() {
-  const today = new Date();
-  const dayEntries = state.cookLog.filter((entry) => sameDay(today, new Date(entry.at)));
-  const calories = dayEntries.reduce((sum, e) => sum + e.calories, 0);
-  const protein = dayEntries.reduce((sum, e) => sum + e.protein, 0);
-  document.getElementById("calories-total").textContent = String(calories);
-  document.getElementById("protein-total").textContent = String(protein);
-}
-
-function sameDay(a, b) {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
-}
-
-function renderImports() {
-  const list = document.getElementById("import-list");
-  list.innerHTML = "";
-  state.imports.forEach((entry) => {
-    const li = document.createElement("li");
-    li.innerHTML = `<a href="${entry.url}" target="_blank" rel="noreferrer">${entry.title}</a>`;
-    list.appendChild(li);
-  });
-}
-
-function setActiveTab(tab) {
-  const showingPlanner = tab === "planner";
-  tabPlanner.classList.toggle("active", showingPlanner);
-  tabProgress.classList.toggle("active", !showingPlanner);
-  plannerPanel.classList.toggle("active", showingPlanner);
-  progressPanel.classList.toggle("active", !showingPlanner);
-}
-
-function moveCalendarMonth(step) {
-  calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + step, 1);
-  renderCalendar();
-}
-
-function renderCalendar() {
-  const monthLabel = document.getElementById("calendar-month");
-  const grid = document.getElementById("calendar-grid");
-  const year = calendarMonth.getFullYear();
-  const month = calendarMonth.getMonth();
-  const firstDay = new Date(year, month, 1);
-  const lastDay = new Date(year, month + 1, 0);
-  const startWeekDay = firstDay.getDay();
-  const daysInMonth = lastDay.getDate();
-  const dailyTotals = getDailyTotals();
-
-  monthLabel.textContent = firstDay.toLocaleDateString(undefined, {
-    month: "long",
-    year: "numeric",
-  });
-  grid.innerHTML = "";
-
-  const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  weekdayLabels.forEach((label) => {
-    const cell = document.createElement("div");
-    cell.className = "weekday";
-    cell.textContent = label;
-    grid.appendChild(cell);
-  });
-
-  for (let i = 0; i < startWeekDay; i += 1) {
-    const blank = document.createElement("div");
-    blank.className = "day-cell empty";
-    grid.appendChild(blank);
-  }
-
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    const dateKey = dateToKey(new Date(year, month, day));
-    const totals = dailyTotals[dateKey];
-    const cell = document.createElement("div");
-    cell.className = "day-cell";
-    cell.innerHTML = `<strong>${day}</strong>`;
-    if (totals) {
-      const status = proteinStatus(totals.protein, state.profile.proteinGoal);
-      cell.classList.add(status);
-      cell.title = `${totals.protein}g protein / goal ${state.profile.proteinGoal}g`;
+    function defaultState() {
+      return {
+        auth: { isLoggedIn: false, onboarded: false, name: "", email: "" },
+        profile: {
+          calorieGoal: 2000,
+          proteinGoal: 100,
+          dietaryPreference: "none",
+          cuisine: "mediterranean",
+          cyclePhase: "none",
+        },
+        inventory: [],
+        cookLog: [],
+      };
     }
-    grid.appendChild(cell);
-  }
-}
 
-function renderDailyHistory() {
-  const list = document.getElementById("daily-history-list");
-  const totalsByDate = getDailyTotals();
-  const rows = Object.entries(totalsByDate)
-    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
-    .map(([date, totals]) => ({ date, ...totals }));
+    function load() {
+      const raw = $window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      try {
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          auth: { ...defaultState().auth, ...(parsed.auth || {}) },
+          profile: { ...defaultState().profile, ...(parsed.profile || {}) },
+          inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+          cookLog: Array.isArray(parsed.cookLog) ? parsed.cookLog : [],
+        };
+      } catch (err) {
+        return defaultState();
+      }
+    }
 
-  list.innerHTML = "";
-  if (!rows.length) {
-    list.innerHTML = "<li>No previous logs yet.</li>";
-    return;
-  }
+    let state = load();
 
-  rows.forEach((row) => {
-    const li = document.createElement("li");
-    const status = proteinStatus(row.protein, state.profile.proteinGoal);
-    const label =
-      status === "goal-hit" ? "Goal hit" : status === "almost-there" ? "Almost there" : "Not hit";
-    li.innerHTML = `
-      <span>
-        <strong>${row.date}</strong>
-        <small>${label}</small>
-      </span>
-      <span>${row.calories} kcal, ${row.protein}g protein</span>
-    `;
-    li.classList.add(status);
-    list.appendChild(li);
+    function persist() {
+      $window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    const api = {
+      recipeLibrary,
+      getState: () => state,
+      save: persist,
+      reset() {
+        state = defaultState();
+        persist();
+      },
+      logout() {
+        state.auth = { ...defaultState().auth };
+        persist();
+      },
+      addInventory(item) {
+        if (!state.inventory.includes(item)) {
+          state.inventory.push(item);
+          state.inventory.sort();
+          persist();
+        }
+      },
+      removeInventory(item) {
+        state.inventory = state.inventory.filter((x) => x !== item);
+        persist();
+      },
+      addCookLog(entry) {
+        state.cookLog.unshift(entry);
+        persist();
+      },
+      deleteCookLogAt(index) {
+        state.cookLog.splice(index, 1);
+        persist();
+      },
+      addRecipe(recipe) {
+        recipeLibrary.unshift(recipe);
+      },
+    };
+
+    return api;
+  })
+  .component("appRoot", {
+    template: `
+      <div ng-if="!$ctrl.state.auth.isLoggedIn">
+        <section class="auth-card">
+          <h2>Login</h2>
+          <form ng-submit="$ctrl.login()">
+            <label>Name
+              <input ng-model="$ctrl.loginForm.name" required />
+            </label>
+            <label>Email
+              <input type="email" ng-model="$ctrl.loginForm.email" required />
+            </label>
+            <button type="submit">Continue</button>
+          </form>
+        </section>
+      </div>
+
+      <div ng-if="$ctrl.state.auth.isLoggedIn && !$ctrl.state.auth.onboarded">
+        <section class="auth-card">
+          <h2>Create Your Profile</h2>
+          <form ng-submit="$ctrl.finishOnboarding()">
+            <label>Calorie goal (kcal/day)
+              <input type="number" min="500" ng-model="$ctrl.onboard.calorieGoal" required />
+            </label>
+            <label>Protein goal (g/day)
+              <input type="number" min="10" ng-model="$ctrl.onboard.proteinGoal" required />
+            </label>
+            <label>Dietary preference
+              <select ng-model="$ctrl.onboard.dietaryPreference">
+                <option value="none">No preference</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="vegan">Vegan</option>
+                <option value="pescatarian">Pescatarian</option>
+                <option value="eggitarian">Eggitarian</option>
+                <option value="high-protein">High Protein Focus</option>
+              </select>
+            </label>
+            <label>Cuisine you like
+              <select ng-model="$ctrl.onboard.cuisine">
+                <option value="chinese">Chinese</option>
+                <option value="mediterranean">Mediterranean</option>
+                <option value="indian">Indian</option>
+                <option value="mexican">Mexican</option>
+                <option value="japanese">Japanese</option>
+                <option value="american">American</option>
+              </select>
+            </label>
+            <label>Cycle phase (optional)
+              <select ng-model="$ctrl.onboard.cyclePhase">
+                <option value="none">Not tracking</option>
+                <option value="menstrual">Menstrual</option>
+                <option value="follicular">Follicular</option>
+                <option value="ovulatory">Ovulatory</option>
+                <option value="luteal">Luteal</option>
+              </select>
+            </label>
+            <button type="submit">Finish Onboarding</button>
+          </form>
+        </section>
+      </div>
+
+      <div ng-if="$ctrl.state.auth.isLoggedIn && $ctrl.state.auth.onboarded">
+        <header class="topbar">
+          <div>
+            <h1>SoloFuel</h1>
+            <p>Simple daily nutrition support for solo living.</p>
+          </div>
+          <div class="profile-menu-wrap">
+            <button class="profile-chip" type="button" ng-click="$ctrl.toggleProfileMenu()" aria-expanded="{{$ctrl.menuOpen}}">
+              <span class="avatar">{{$ctrl.avatar}}</span>
+              <span>{{$ctrl.state.auth.name || 'Profile'}}</span>
+            </button>
+            <div class="profile-dropdown" ng-class="{hidden: !$ctrl.menuOpen}">
+              <button class="dropdown-item" type="button" ng-click="$ctrl.setTab('profile')">Open Profile</button>
+              <button class="dropdown-item" type="button" ng-click="$ctrl.setTab('settings')">Settings</button>
+              <button class="dropdown-item danger" type="button" ng-click="$ctrl.logout()">Logout</button>
+            </div>
+          </div>
+        </header>
+
+        <main>
+          <nav class="tabs">
+            <button class="tab-button" ng-class="{active: $ctrl.tab === 'dashboard'}" ng-click="$ctrl.setTab('dashboard')">Dashboard</button>
+            <button class="tab-button" ng-class="{active: $ctrl.tab === 'groceries'}" ng-click="$ctrl.setTab('groceries')">Groceries</button>
+            <button class="tab-button" ng-class="{active: $ctrl.tab === 'profile'}" ng-click="$ctrl.setTab('profile')">Profile</button>
+            <button class="tab-button" ng-class="{active: $ctrl.tab === 'progress'}" ng-click="$ctrl.setTab('progress')">Progress</button>
+          </nav>
+
+          <section class="panel" ng-class="{active: $ctrl.tab === 'dashboard'}">
+            <progress-cards state="$ctrl.state" on-log="$ctrl.logRecipe(entry)" on-remove="$ctrl.removeCookEntry(index)" on-go-groceries="$ctrl.setTab('groceries')"></progress-cards>
+          </section>
+
+          <section class="panel" ng-class="{active: $ctrl.tab === 'groceries'}">
+            <groceries state="$ctrl.state" on-add="$ctrl.addInventory(item)" on-remove="$ctrl.removeInventory(item)" on-add-recipe="$ctrl.addRecipe(recipe)"></groceries>
+          </section>
+
+          <section class="panel" ng-class="{active: $ctrl.tab === 'profile'}">
+            <profile-panel state="$ctrl.state" on-save="$ctrl.saveProfile(profile)"></profile-panel>
+          </section>
+
+          <section class="panel" ng-class="{active: $ctrl.tab === 'progress'}">
+            <progress-view state="$ctrl.state"></progress-view>
+          </section>
+
+          <section class="panel" ng-class="{active: $ctrl.tab === 'settings'}">
+            <settings-panel on-profile="$ctrl.setTab('profile')" on-logout="$ctrl.logout()" on-reset="$ctrl.reset()"></settings-panel>
+          </section>
+        </main>
+      </div>
+    `,
+    controller: function (StateService, $document) {
+      this.state = StateService.getState();
+      this.tab = "dashboard";
+      this.menuOpen = false;
+      this.avatar = "?";
+
+      const updateAvatar = () => {
+        const name = this.state.auth.name || "U";
+        this.avatar = name.trim()[0]?.toUpperCase() || "U";
+      };
+      updateAvatar();
+
+      this.loginForm = { name: "", email: "" };
+      this.onboard = { ...this.state.profile };
+
+      this.login = () => {
+        this.state.auth.name = this.loginForm.name.trim();
+        this.state.auth.email = this.loginForm.email.trim();
+        this.state.auth.isLoggedIn = true;
+        StateService.save();
+      };
+
+      this.finishOnboarding = () => {
+        Object.assign(this.state.profile, this.onboard);
+        this.state.auth.onboarded = true;
+        StateService.save();
+      };
+
+      this.setTab = (tab) => {
+        this.tab = tab;
+        this.menuOpen = false;
+      };
+
+      this.toggleProfileMenu = () => {
+        this.menuOpen = !this.menuOpen;
+      };
+
+      $document.on("click", (evt) => {
+        const target = evt.target;
+        if (!target.closest(".profile-menu-wrap")) {
+          this.menuOpen = false;
+        }
+      });
+
+      this.logout = () => {
+        StateService.logout();
+        this.state = StateService.getState();
+        this.tab = "dashboard";
+        updateAvatar();
+      };
+
+      this.reset = () => {
+        StateService.reset();
+        this.state = StateService.getState();
+        this.tab = "dashboard";
+        updateAvatar();
+      };
+
+      this.addInventory = (item) => {
+        StateService.addInventory(item);
+      };
+
+      this.removeInventory = (item) => {
+        StateService.removeInventory(item);
+      };
+
+      this.saveProfile = (profile) => {
+        Object.assign(this.state.profile, profile);
+        StateService.save();
+      };
+
+      this.logRecipe = (entry) => {
+        StateService.addCookLog(entry);
+      };
+
+      this.removeCookEntry = (index) => {
+        StateService.deleteCookLogAt(index);
+      };
+
+      this.addRecipe = (recipe) => {
+        StateService.addRecipe(recipe);
+      };
+    },
+  })
+  .component("progressCards", {
+    bindings: { state: "<", onLog: "&", onRemove: "&", onGoGroceries: "&" },
+    template: `
+      <div class="card">
+        <h2>Today's Calorie Progress</h2>
+        <p>{{$ctrl.today.calories}} / {{$ctrl.state.profile.calorieGoal}} kcal</p>
+        <div class="progress-track"><div class="progress-fill" ng-style="{'width': $ctrl.caloriePct + '%'}"></div></div>
+      </div>
+      <div class="card">
+        <h2>Today's Protein Progress</h2>
+        <p>{{$ctrl.today.protein}} / {{$ctrl.state.profile.proteinGoal}} g</p>
+        <div class="progress-track"><div class="progress-fill protein" ng-style="{'width': $ctrl.proteinPct + '%'}"></div></div>
+      </div>
+      <div class="card wide">
+        <h2>Recommended Recipes</h2>
+        <p class="hint">Only recipes with all required groceries available are shown.</p>
+        <div class="recipe-grid">
+          <article class="recipe clickable" ng-repeat="recipe in $ctrl.recipes" ng-click="$ctrl.openRecipe(recipe)">
+            <img ng-src="{{recipe.image}}" alt="{{recipe.name}}" />
+            <div class="recipe-body">
+              <h3>{{recipe.name}}</h3>
+              <p>{{recipe.calories}} kcal • {{recipe.protein}}g protein</p>
+              <p class="tiny availability">Grocery available</p>
+              <p class="tiny">Ingredients: {{recipe.ingredients.join(', ')}}</p>
+            </div>
+          </article>
+          <div class="alert" ng-if="!$ctrl.recipes.length">
+            <span>Time to restock.</span>
+            <button type="button" class="ghost small" ng-click="$ctrl.onGoGroceries()">Go to Groceries</button>
+          </div>
+        </div>
+
+        <div class="modal-backdrop" ng-if="$ctrl.selected">
+          <div class="modal">
+            <h3>{{ $ctrl.selected.name }}</h3>
+            <p>{{ $ctrl.selected.calories }} kcal • {{ $ctrl.selected.protein }}g protein</p>
+            <p class="tiny">Cuisine: {{ $ctrl.selected.cuisineTags.join(', ') }}</p>
+            <h4>Ingredients</h4>
+            <ul class="modal-list">
+              <li ng-repeat="i in ($ctrl.selected.ingredientDetails || $ctrl.selected.ingredients)">
+                <span ng-if="i.name">{{i.name}}<span ng-if="i.qty"> — {{i.qty}}</span></span>
+                <span ng-if="!i.name">{{i}}</span>
+              </li>
+            </ul>
+            <div class="modal-actions">
+              <button type="button" class="ghost" ng-click="$ctrl.closeModal()">Cancel</button>
+              <button type="button" ng-click="$ctrl.addRecipe($ctrl.selected)">Cook This</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card wide subcard">
+          <h3>Today's Cook Log</h3>
+          <ul>
+            <li ng-repeat="entry in $ctrl.todayEntries track by $index">
+              <span>
+                <strong>{{entry.name}}</strong>
+                <small>{{entry.time}}</small>
+              </span>
+              <span>{{entry.calories}} kcal, {{entry.protein}}g</span>
+              <button type="button" class="ghost small" ng-click="$ctrl.onRemove({index: $index})">Remove</button>
+            </li>
+            <li ng-if="!$ctrl.todayEntries.length">No meals logged today yet.</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    controller: function (StateService) {
+      const sameDay = (a, b) =>
+        a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+      const computeToday = () => {
+        const today = new Date();
+        const entries = this.state.cookLog.filter((e) => sameDay(new Date(e.at), today));
+        const calories = entries.reduce((s, e) => s + e.calories, 0);
+        const protein = entries.reduce((s, e) => s + e.protein, 0);
+        this.today = { calories, protein };
+        this.caloriePct = Math.min(100, Math.round((calories / this.state.profile.calorieGoal) * 100));
+        this.proteinPct = Math.min(100, Math.round((protein / this.state.profile.proteinGoal) * 100));
+      };
+
+      const matchesDiet = (recipe, preference) => {
+        if (preference === "none") return true;
+        if (preference === "high-protein") return recipe.protein >= 25;
+        return recipe.dietTags.includes(preference);
+      };
+
+      const profileRecipes = () => {
+        const { dietaryPreference, cuisine, cyclePhase, proteinGoal, calorieGoal } = this.state.profile;
+        return StateService.recipeLibrary
+          .filter((r) => matchesDiet(r, dietaryPreference))
+          .map((r) => {
+            let score = 0;
+            if (r.cuisineTags.includes(cuisine)) score += 3;
+            if (cyclePhase !== "none" && (r.cycleTags.includes(cyclePhase) || r.cycleTags.includes("all"))) score += 2;
+            if (proteinGoal >= 120 && r.protein >= 30) score += 2;
+            if (calorieGoal <= 1800 && r.calories <= 500) score += 1;
+            return { ...r, score };
+          })
+          .sort((a, b) => b.score - a.score);
+      };
+
+      const hasAllIngredients = (recipe) => recipe.ingredients.every((i) => this.state.inventory.includes(i));
+
+      this.$onInit = () => {
+        computeToday();
+        this.recipes = profileRecipes().filter(hasAllIngredients).slice(0, 6);
+        this.selected = null;
+        this.buildTodayEntries();
+      };
+
+      this.$onChanges = () => {
+        computeToday();
+        this.recipes = profileRecipes().filter(hasAllIngredients).slice(0, 6);
+        this.buildTodayEntries();
+      };
+
+      this.openRecipe = (recipe) => {
+        this.selected = recipe;
+      };
+
+      this.closeModal = () => {
+        this.selected = null;
+      };
+
+      this.addRecipe = (recipe) => {
+        this.onLog({
+          entry: {
+            name: recipe.name,
+            calories: recipe.calories,
+            protein: recipe.protein,
+            at: new Date().toISOString(),
+          },
+        });
+        computeToday();
+        this.closeModal();
+      };
+
+      this.buildTodayEntries = () => {
+        const today = new Date();
+        this.todayEntries = this.state.cookLog
+          .filter((e) => sameDay(new Date(e.at), today))
+          .map((e) => ({
+            ...e,
+            time: new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          }));
+      };
+    },
+  })
+  .component("groceries", {
+    bindings: { state: "<", onAdd: "&", onRemove: "&", onAddRecipe: "&" },
+    template: `
+      <div class="card wide">
+        <h2>Grocery Inventory</h2>
+        <form class="inventory-form" ng-submit="$ctrl.submit()">
+          <input ng-model="$ctrl.newItem" placeholder="Add grocery item (e.g. eggs)" required />
+          <button type="submit">Add</button>
+        </form>
+        <div class="inventory-grid">
+          <div>
+            <h3>Available in Inventory</h3>
+            <ul>
+              <li ng-repeat="item in $ctrl.state.inventory">
+                <span>{{item}}</span>
+                <button type="button" class="ghost small" ng-click="$ctrl.onRemove({item})">Remove</button>
+              </li>
+              <li ng-if="!$ctrl.state.inventory.length">No grocery items added yet.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Suggested to Buy</h3>
+            <ul>
+              <li ng-repeat="item in $ctrl.suggestions">
+                <span>{{item.name}}</span>
+                <small>{{item.count}} recipe(s)</small>
+                <button type="button" class="ghost small" ng-click="$ctrl.onAdd({item: item.name})">+</button>
+              </li>
+              <li ng-if="!$ctrl.suggestions.length">All key groceries are available.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card wide">
+        <h2>Add Custom Recipe</h2>
+        <form class="recipe-form" ng-submit="$ctrl.addRecipe()">
+          <label>Name
+            <input ng-model="$ctrl.recipeForm.name" required />
+          </label>
+          <label>Calories
+            <input type="number" min="0" ng-model="$ctrl.recipeForm.calories" required />
+          </label>
+          <label>Protein (g)
+            <input type="number" min="0" ng-model="$ctrl.recipeForm.protein" required />
+          </label>
+          <label>Cuisine
+            <select ng-model="$ctrl.recipeForm.cuisineTags">
+              <option value="mediterranean">Mediterranean</option>
+              <option value="chinese">Chinese</option>
+              <option value="indian">Indian</option>
+              <option value="mexican">Mexican</option>
+              <option value="japanese">Japanese</option>
+              <option value="american">American</option>
+            </select>
+          </label>
+          <label>Dietary tag
+            <select ng-model="$ctrl.recipeForm.diet">
+              <option value="none">None</option>
+              <option value="vegetarian">Vegetarian</option>
+              <option value="vegan">Vegan</option>
+              <option value="pescatarian">Pescatarian</option>
+              <option value="eggitarian">Eggitarian</option>
+              <option value="high-protein">High Protein</option>
+            </select>
+          </label>
+          <label>Ingredients (one per line, format: name - quantity)
+            <textarea ng-model="$ctrl.recipeForm.ingredientsText" rows="5" placeholder="eggs - 3\ntomato - 2\nolive oil - 1 tbsp" required></textarea>
+          </label>
+          <button type="submit">Save Recipe</button>
+        </form>
+      </div>
+    `,
+    controller: function (StateService) {
+      const matchesDiet = (recipe, preference) => {
+        if (preference === "none") return true;
+        if (preference === "high-protein") return recipe.protein >= 25;
+        return recipe.dietTags.includes(preference);
+      };
+
+      const profileRecipes = (state) => {
+        const { dietaryPreference, cuisine, cyclePhase, proteinGoal, calorieGoal } = state.profile;
+        return StateService.recipeLibrary
+          .filter((r) => matchesDiet(r, dietaryPreference))
+          .map((r) => {
+            let score = 0;
+            if (r.cuisineTags.includes(cuisine)) score += 3;
+            if (cyclePhase !== "none" && (r.cycleTags.includes(cyclePhase) || r.cycleTags.includes("all"))) score += 2;
+            if (proteinGoal >= 120 && r.protein >= 30) score += 2;
+            if (calorieGoal <= 1800 && r.calories <= 500) score += 1;
+            return { ...r, score };
+          })
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 8);
+      };
+
+      this.$onInit = () => {
+        this.newItem = "";
+        this.buildSuggestions();
+        this.recipeForm = {
+          name: "",
+          calories: 0,
+          protein: 0,
+          cuisineTags: "mediterranean",
+          diet: "none",
+          ingredientsText: "",
+        };
+      };
+
+      this.$onChanges = () => {
+        this.buildSuggestions();
+      };
+
+      this.buildSuggestions = () => {
+        const counts = {};
+        profileRecipes(this.state).forEach((recipe) => {
+          recipe.ingredients
+            .filter((i) => !this.state.inventory.includes(i))
+            .forEach((i) => (counts[i] = (counts[i] || 0) + 1));
+        });
+        this.suggestions = Object.entries(counts)
+          .map(([name, count]) => ({ name, count }))
+          .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+      };
+
+      this.submit = () => {
+        const item = (this.newItem || "").trim().toLowerCase();
+        if (!item) return;
+        this.onAdd({ item });
+        this.newItem = "";
+        this.buildSuggestions();
+      };
+
+      this.addRecipe = () => {
+        const lines = (this.recipeForm.ingredientsText || "").split("\n").map((l) => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+        const ingredientDetails = lines.map((line) => {
+          const [namePart, qtyPart] = line.split(/\s*[-:]\s*/);
+          return { name: (namePart || "").toLowerCase(), qty: qtyPart || "" };
+        });
+        const recipe = {
+          name: this.recipeForm.name,
+          calories: Number(this.recipeForm.calories),
+          protein: Number(this.recipeForm.protein),
+          ingredients: ingredientDetails.map((d) => d.name),
+          ingredientDetails,
+          image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80",
+          cuisineTags: [this.recipeForm.cuisineTags],
+          cycleTags: ["all"],
+          dietTags: this.recipeForm.diet === "none" ? [] : [this.recipeForm.diet],
+        };
+        this.onAddRecipe({ recipe });
+        this.recipeForm = {
+          name: "",
+          calories: 0,
+          protein: 0,
+          cuisineTags: "mediterranean",
+          diet: "none",
+          ingredientsText: "",
+        };
+        this.buildSuggestions();
+      };
+    },
+  })
+  .component("profilePanel", {
+    bindings: { state: "<", onSave: "&" },
+    template: `
+      <div class="card wide">
+        <h2>Your Profile</h2>
+        <dl class="profile-summary">
+          <dt>Name</dt><dd>{{$ctrl.state.auth.name}}</dd>
+          <dt>Email</dt><dd>{{$ctrl.state.auth.email}}</dd>
+          <dt>Calorie goal</dt><dd>{{$ctrl.state.profile.calorieGoal}} kcal/day</dd>
+          <dt>Protein goal</dt><dd>{{$ctrl.state.profile.proteinGoal}} g/day</dd>
+          <dt>Dietary preference</dt><dd>{{$ctrl.state.profile.dietaryPreference}}</dd>
+          <dt>Cuisine</dt><dd>{{$ctrl.state.profile.cuisine}}</dd>
+          <dt>Cycle phase</dt><dd>{{$ctrl.state.profile.cyclePhase}}</dd>
+        </dl>
+        <button type="button" ng-click="$ctrl.editing = !$ctrl.editing">Edit Profile</button>
+        <form ng-if="$ctrl.editing" ng-submit="$ctrl.save()">
+          <label>Calorie goal (kcal/day)
+            <input type="number" min="500" ng-model="$ctrl.form.calorieGoal" required />
+          </label>
+          <label>Protein goal (g/day)
+            <input type="number" min="10" ng-model="$ctrl.form.proteinGoal" required />
+          </label>
+          <label>Dietary preference
+            <select ng-model="$ctrl.form.dietaryPreference">
+              <option value="none">No preference</option>
+              <option value="vegetarian">Vegetarian</option>
+              <option value="vegan">Vegan</option>
+              <option value="pescatarian">Pescatarian</option>
+              <option value="eggitarian">Eggitarian</option>
+              <option value="high-protein">High Protein Focus</option>
+            </select>
+          </label>
+          <label>Cuisine you like
+            <select ng-model="$ctrl.form.cuisine">
+              <option value="chinese">Chinese</option>
+              <option value="mediterranean">Mediterranean</option>
+              <option value="indian">Indian</option>
+              <option value="mexican">Mexican</option>
+              <option value="japanese">Japanese</option>
+              <option value="american">American</option>
+            </select>
+          </label>
+          <label>Cycle phase (optional)
+            <select ng-model="$ctrl.form.cyclePhase">
+              <option value="none">Not tracking</option>
+              <option value="menstrual">Menstrual</option>
+              <option value="follicular">Follicular</option>
+              <option value="ovulatory">Ovulatory</option>
+              <option value="luteal">Luteal</option>
+            </select>
+          </label>
+          <button type="submit">Save Profile</button>
+        </form>
+      </div>
+    `,
+    controller: function () {
+      this.$onInit = () => {
+        this.editing = false;
+        this.form = { ...this.state.profile };
+      };
+      this.$onChanges = () => {
+        this.form = { ...this.state.profile };
+      };
+      this.save = () => {
+        this.onSave({ profile: { ...this.form } });
+        this.editing = false;
+      };
+    },
+  })
+  .component("progressView", {
+    bindings: { state: "<" },
+    template: `
+      <div class="card wide">
+        <h2>Progress Calendar</h2>
+        <div class="calendar-header">
+          <button type="button" class="ghost" ng-click="$ctrl.move(-1)">Previous</button>
+          <h3>{{$ctrl.monthLabel}}</h3>
+          <button type="button" class="ghost" ng-click="$ctrl.move(1)">Next</button>
+        </div>
+        <div class="legend">
+          <span><i class="dot green"></i>Goal hit</span>
+          <span><i class="dot yellow"></i>Almost there</span>
+          <span><i class="dot red"></i>Not hit</span>
+        </div>
+        <div class="calendar-grid">
+          <div class="weekday" ng-repeat="w in $ctrl.weekdays">{{w}}</div>
+          <div class="day-cell empty" ng-repeat="n in [].constructor($ctrl.offset) track by $index"></div>
+          <div class="day-cell" ng-repeat="d in $ctrl.days" ng-class="d.status" title="{{d.tooltip}}">
+            <strong>{{d.day}}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card wide">
+        <h2>Previous Daily Logs</h2>
+        <ul>
+          <li ng-repeat="row in $ctrl.history" ng-class="row.status">
+            <span>
+              <strong>{{row.date}}</strong>
+              <small>{{$ctrl.statusLabel(row.status)}}</small>
+            </span>
+            <span>{{row.calories}} kcal, {{row.protein}}g protein</span>
+          </li>
+          <li ng-if="!$ctrl.history.length">No previous logs yet.</li>
+        </ul>
+      </div>
+    `,
+    controller: function () {
+      this.weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      this.month = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+      const proteinStatus = (value, goal) => {
+        if (goal <= 0) return "not-hit";
+        if (value >= goal) return "goal-hit";
+        if (value >= goal * 0.8) return "almost-there";
+        return "not-hit";
+      };
+
+      const dateToKey = (date) => {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      };
+
+      const dailyTotals = (state) => {
+        const map = {};
+        state.cookLog.forEach((entry) => {
+          const key = dateToKey(new Date(entry.at));
+          if (!map[key]) map[key] = { calories: 0, protein: 0 };
+          map[key].calories += entry.calories;
+          map[key].protein += entry.protein;
+        });
+        return map;
+      };
+
+      this.statusLabel = (status) => {
+        if (status === "goal-hit") return "Goal hit";
+        if (status === "almost-there") return "Almost there";
+        return "Not hit";
+      };
+
+      this.move = (step) => {
+        this.month = new Date(this.month.getFullYear(), this.month.getMonth() + step, 1);
+        this.build();
+      };
+
+      this.$onInit = () => this.build();
+      this.$onChanges = () => this.build();
+
+      this.build = () => {
+        const totals = dailyTotals(this.state);
+        const year = this.month.getFullYear();
+        const month = this.month.getMonth();
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        this.monthLabel = firstDay.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+        this.offset = firstDay.getDay();
+        this.days = [];
+        for (let day = 1; day <= lastDay.getDate(); day += 1) {
+          const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const t = totals[key];
+          const status = t ? proteinStatus(t.protein, this.state.profile.proteinGoal) : "";
+          const tooltip = t ? `${t.protein}g / ${this.state.profile.proteinGoal}g` : "";
+          this.days.push({ day, status, tooltip });
+        }
+        this.history = Object.entries(totals)
+          .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+          .map(([date, t]) => ({
+            date,
+            calories: t.calories,
+            protein: t.protein,
+            status: proteinStatus(t.protein, this.state.profile.proteinGoal),
+          }));
+      };
+    },
+  })
+  .component("cookLog", {
+    bindings: { state: "<", onRemove: "&" },
+    template: `
+      <div class="card wide">
+        <h2>Today's Cook Log</h2>
+        <ul>
+          <li ng-repeat="entry in $ctrl.todayEntries track by $index">
+            <span>
+              <strong>{{entry.name}}</strong>
+              <small>{{entry.time}}</small>
+            </span>
+            <span>{{entry.calories}} kcal, {{entry.protein}}g</span>
+            <button type="button" class="ghost small" ng-click="$ctrl.onRemove({index: $index})">Remove</button>
+          </li>
+          <li ng-if="!$ctrl.todayEntries.length">No meals logged today yet.</li>
+        </ul>
+      </div>
+    `,
+    controller: function () {
+      const sameDay = (a, b) =>
+        a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+      this.$onInit = () => this.build();
+      this.$onChanges = () => this.build();
+
+      this.build = () => {
+        const today = new Date();
+        this.todayEntries = this.state.cookLog
+          .filter((e) => sameDay(new Date(e.at), today))
+          .map((e) => ({
+            ...e,
+            time: new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          }));
+      };
+    },
+  })
+  .component("settingsPanel", {
+    bindings: { onProfile: "&", onLogout: "&", onReset: "&" },
+    template: `
+      <div class="card wide">
+        <h2>Settings</h2>
+        <p class="hint">Manage your account and local app data.</p>
+        <div class="settings-actions">
+          <button type="button" class="ghost" ng-click="$ctrl.onProfile()">Go to Profile</button>
+          <button type="button" class="ghost danger" ng-click="$ctrl.onLogout()">Logout</button>
+          <button type="button" class="ghost danger" ng-click="$ctrl.onReset()">Reset Local Data</button>
+        </div>
+      </div>
+    `,
   });
-}
-
-function getDailyTotals() {
-  const result = {};
-  state.cookLog.forEach((entry) => {
-    const key = dateToKey(new Date(entry.at));
-    if (!result[key]) result[key] = { calories: 0, protein: 0 };
-    result[key].calories += entry.calories;
-    result[key].protein += entry.protein;
-  });
-  return result;
-}
-
-function proteinStatus(proteinValue, goalValue) {
-  if (goalValue <= 0) return "not-hit";
-  if (proteinValue >= goalValue) return "goal-hit";
-  if (proteinValue >= goalValue * 0.8) return "almost-there";
-  return "not-hit";
-}
-
-function dateToKey(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
