@@ -63,11 +63,23 @@ const profileForm = document.getElementById("profile-form");
 const inventoryForm = document.getElementById("inventory-form");
 const cookLogForm = document.getElementById("cook-log-form");
 const importForm = document.getElementById("import-form");
+const tabPlanner = document.getElementById("tab-planner");
+const tabProgress = document.getElementById("tab-progress");
+const plannerPanel = document.getElementById("planner-panel");
+const progressPanel = document.getElementById("progress-panel");
+const monthPrevButton = document.getElementById("month-prev");
+const monthNextButton = document.getElementById("month-next");
+
+let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
 profileForm.addEventListener("submit", onSaveProfile);
 inventoryForm.addEventListener("submit", onAddInventory);
 cookLogForm.addEventListener("submit", onLogMeal);
 importForm.addEventListener("submit", onImportRecipe);
+tabPlanner.addEventListener("click", () => setActiveTab("planner"));
+tabProgress.addEventListener("click", () => setActiveTab("progress"));
+monthPrevButton.addEventListener("click", () => moveCalendarMonth(-1));
+monthNextButton.addEventListener("click", () => moveCalendarMonth(1));
 
 renderAll();
 
@@ -142,6 +154,8 @@ function onLogMeal(event) {
   saveState();
   renderCookLog();
   renderProgress();
+  renderCalendar();
+  renderDailyHistory();
 }
 
 function onImportRecipe(event) {
@@ -167,6 +181,8 @@ function renderAll() {
   renderCookLog();
   renderProgress();
   renderImports();
+  renderCalendar();
+  renderDailyHistory();
 }
 
 function renderProfile() {
@@ -233,6 +249,8 @@ function renderRecipes() {
       saveState();
       renderCookLog();
       renderProgress();
+      renderCalendar();
+      renderDailyHistory();
     });
     container.appendChild(card);
   });
@@ -281,6 +299,8 @@ function renderCookLog() {
       saveState();
       renderCookLog();
       renderProgress();
+      renderCalendar();
+      renderDailyHistory();
     });
     list.appendChild(li);
   });
@@ -311,4 +331,118 @@ function renderImports() {
     li.innerHTML = `<a href="${entry.url}" target="_blank" rel="noreferrer">${entry.title}</a>`;
     list.appendChild(li);
   });
+}
+
+function setActiveTab(tab) {
+  const showingPlanner = tab === "planner";
+  tabPlanner.classList.toggle("active", showingPlanner);
+  tabProgress.classList.toggle("active", !showingPlanner);
+  plannerPanel.classList.toggle("active", showingPlanner);
+  progressPanel.classList.toggle("active", !showingPlanner);
+}
+
+function moveCalendarMonth(step) {
+  calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + step, 1);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const monthLabel = document.getElementById("calendar-month");
+  const grid = document.getElementById("calendar-grid");
+  const year = calendarMonth.getFullYear();
+  const month = calendarMonth.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const startWeekDay = firstDay.getDay();
+  const daysInMonth = lastDay.getDate();
+  const dailyTotals = getDailyTotals();
+
+  monthLabel.textContent = firstDay.toLocaleDateString(undefined, {
+    month: "long",
+    year: "numeric",
+  });
+  grid.innerHTML = "";
+
+  const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  weekdayLabels.forEach((label) => {
+    const cell = document.createElement("div");
+    cell.className = "weekday";
+    cell.textContent = label;
+    grid.appendChild(cell);
+  });
+
+  for (let i = 0; i < startWeekDay; i += 1) {
+    const blank = document.createElement("div");
+    blank.className = "day-cell empty";
+    grid.appendChild(blank);
+  }
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const dateKey = dateToKey(new Date(year, month, day));
+    const totals = dailyTotals[dateKey];
+    const cell = document.createElement("div");
+    cell.className = "day-cell";
+    cell.innerHTML = `<strong>${day}</strong>`;
+    if (totals) {
+      const status = proteinStatus(totals.protein, state.profile.proteinGoal);
+      cell.classList.add(status);
+      cell.title = `${totals.protein}g protein / goal ${state.profile.proteinGoal}g`;
+    }
+    grid.appendChild(cell);
+  }
+}
+
+function renderDailyHistory() {
+  const list = document.getElementById("daily-history-list");
+  const totalsByDate = getDailyTotals();
+  const rows = Object.entries(totalsByDate)
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, totals]) => ({ date, ...totals }));
+
+  list.innerHTML = "";
+  if (!rows.length) {
+    list.innerHTML = "<li>No previous logs yet.</li>";
+    return;
+  }
+
+  rows.forEach((row) => {
+    const li = document.createElement("li");
+    const status = proteinStatus(row.protein, state.profile.proteinGoal);
+    const label =
+      status === "goal-hit" ? "Goal hit" : status === "almost-there" ? "Almost there" : "Not hit";
+    li.innerHTML = `
+      <span>
+        <strong>${row.date}</strong>
+        <small>${label}</small>
+      </span>
+      <span>${row.calories} kcal, ${row.protein}g protein</span>
+    `;
+    li.classList.add(status);
+    list.appendChild(li);
+  });
+}
+
+function getDailyTotals() {
+  const result = {};
+  state.cookLog.forEach((entry) => {
+    const key = dateToKey(new Date(entry.at));
+    if (!result[key]) result[key] = { calories: 0, protein: 0 };
+    result[key].calories += entry.calories;
+    result[key].protein += entry.protein;
+  });
+  return result;
+}
+
+function proteinStatus(proteinValue, goalValue) {
+  if (goalValue <= 0) return "not-hit";
+  if (proteinValue >= goalValue) return "goal-hit";
+  if (proteinValue >= goalValue * 0.8) return "almost-there";
+  return "not-hit";
+}
+
+function dateToKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }

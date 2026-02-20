@@ -12,7 +12,12 @@
       <p>Eat well daily, even when you live alone.</p>
     </header>
 
-    <main class="grid">
+    <nav class="tabs">
+      <button id="tab-planner" type="button" class="tab-button active">Planner</button>
+      <button id="tab-progress" type="button" class="tab-button">Progress</button>
+    </nav>
+
+    <main id="planner-panel" class="grid panel active">
       <section class="card">
         <h2>Your Profile</h2>
         <form id="profile-form">
@@ -124,6 +129,28 @@
           <button type="submit">Save Link</button>
         </form>
         <ul id="import-list"></ul>
+      </section>
+    </main>
+
+    <main id="progress-panel" class="grid panel">
+      <section class="card wide">
+        <h2>Progress Calendar</h2>
+        <div class="calendar-header">
+          <button id="month-prev" type="button" class="ghost">Previous</button>
+          <h3 id="calendar-month">Month</h3>
+          <button id="month-next" type="button" class="ghost">Next</button>
+        </div>
+        <div class="legend">
+          <span><i class="dot green"></i>Goal hit</span>
+          <span><i class="dot yellow"></i>Almost there</span>
+          <span><i class="dot red"></i>Not hit</span>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+      </section>
+
+      <section class="card wide">
+        <h2>Previous Daily Logs</h2>
+        <ul id="daily-history-list"></ul>
       </section>
     </main>
 

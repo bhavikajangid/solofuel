@@ -1,0 +1,292 @@
+:root {
+  --bg: #f4efe6;
+  --card: #fffaf2;
+  --ink: #1f2a24;
+  --muted: #67766d;
+  --accent: #2c7a56;
+  --accent-2: #b85a3b;
+  --line: #ddd2be;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 10% 10%, #fff6e9 0 20%, transparent 45%),
+    linear-gradient(160deg, #f4efe6 0%, #e9f4ed 100%);
+  min-height: 100vh;
+}
+
+header {
+  padding: 2rem 1.25rem 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: 0.01em;
+}
+
+header p {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0 1.25rem 1rem;
+}
+
+.tab-button {
+  width: auto;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.tab-button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.panel {
+  display: none;
+}
+
+.panel.active {
+  display: grid;
+}
+
+main.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0 1.25rem 1.5rem;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1rem;
+  box-shadow: 0 8px 24px rgba(31, 42, 36, 0.06);
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.7rem;
+  font-size: 0.93rem;
+}
+
+input,
+select,
+button {
+  width: 100%;
+  margin-top: 0.35rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 0.58rem 0.65rem;
+  font: inherit;
+}
+
+button {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  cursor: pointer;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.ghost {
+  width: auto;
+  background: transparent;
+  color: var(--accent-2);
+  border-color: var(--accent-2);
+  padding: 0.3rem 0.55rem;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.7rem 0 0;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-top: 1px dashed var(--line);
+  padding: 0.55rem 0;
+}
+
+.hint,
+.tiny,
+small {
+  color: var(--muted);
+}
+
+.tiny {
+  font-size: 0.82rem;
+}
+
+.recipe {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.7rem;
+  margin-bottom: 0.65rem;
+  background: #fffdf8;
+}
+
+.recipe h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+.recipe p {
+  margin: 0.22rem 0;
+}
+
+.stats {
+  display: grid;
+  gap: 0.7rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stats div {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.8rem;
+}
+
+.stats h3,
+.stats p {
+  margin: 0;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  margin-bottom: 0.7rem;
+}
+
+.calendar-header h3 {
+  margin: 0;
+}
+
+.legend {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+}
+
+.dot.green {
+  background: #2e9a5f;
+}
+
+.dot.yellow {
+  background: #dbb73f;
+}
+
+.dot.red {
+  background: #c7514a;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.weekday {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 0.3rem 0;
+}
+
+.day-cell {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 0.35rem;
+}
+
+.day-cell.empty {
+  border: none;
+  background: transparent;
+}
+
+.day-cell.goal-hit {
+  background: #e6f7ec;
+  border-color: #8ac5a0;
+}
+
+.day-cell.almost-there {
+  background: #fff7db;
+  border-color: #e5c462;
+}
+
+.day-cell.not-hit {
+  background: #fdeceb;
+  border-color: #db8f89;
+}
+
+#daily-history-list li.goal-hit {
+  background: #e6f7ec;
+}
+
+#daily-history-list li.almost-there {
+  background: #fff7db;
+}
+
+#daily-history-list li.not-hit {
+  background: #fdeceb;
+}
+
+@media (max-width: 840px) {
+  main.grid {
+    grid-template-columns: 1fr;
+  }
+}
