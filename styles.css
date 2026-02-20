@@ -132,7 +132,7 @@ h1 {
 }
 
 main {
-  width: min(1280px, calc(100% - 2.5rem));
+  width: min(1360px, calc(100% - 1.6rem));
   margin: 0 auto 1.8rem;
 }
 
@@ -234,8 +234,8 @@ button.small {
 
 .panel {
   display: none;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.95rem;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
 }
 
 .panel.active {
@@ -301,6 +301,78 @@ li {
   background: linear-gradient(90deg, #3f8fbe, #57ace0);
 }
 
+.progress-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.progress-row h2 {
+  font-size: 1.05rem;
+  margin-bottom: 0.25rem;
+}
+
+.progress-row p {
+  font-size: 0.95rem;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.3rem;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.18rem 0.48rem;
+  border-radius: 999px;
+  background: rgba(70, 60, 120, 0.12);
+  color: #2c2a3d;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.icon-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0%' y1='0%' x2='0%' y2='100%'><stop offset='0%' stop-color='%2398ffb3'/><stop offset='100%' stop-color='%2313b293'/></linearGradient></defs><circle cx='256' cy='256' r='256' fill='url(%23g)'/><path d='M256 120c10.7 0 19.4 8.7 19.4 19.4v99.3h99.3c10.7 0 19.4 8.7 19.4 19.4s-8.7 19.4-19.4 19.4h-99.3v99.3c0 10.7-8.7 19.4-19.4 19.4s-19.4-8.7-19.4-19.4v-99.3h-99.3c-10.7 0-19.4-8.7-19.4-19.4s8.7-19.4 19.4-19.4h99.3v-99.3c0-10.7 8.7-19.4 19.4-19.4z' fill='%23e8fff4'/></svg>") center/cover no-repeat;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(25, 120, 100, 0.35);
+}
+
+.icon-circle.text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 0.9rem;
+  width: auto;
+  height: 40px;
+  color: #0c3a2e;
+  font-weight: 650;
+}
+
+.icon-plus {
+  width: 18px;
+  height: 18px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><path d='M256 120c10.7 0 19.4 8.7 19.4 19.4v99.3h99.3c10.7 0 19.4 8.7 19.4 19.4s-8.7 19.4-19.4 19.4h-99.3v99.3c0 10.7-8.7 19.4-19.4 19.4s-19.4-8.7-19.4-19.4v-99.3h-99.3c-10.7 0-19.4-8.7-19.4-19.4s8.7-19.4 19.4-19.4h99.3v-99.3c0-10.7 8.7-19.4 19.4-19.4z' fill='%23f3fff8'/></svg>") center/contain no-repeat;
+}
+
+.ghost.big {
+  padding: 0.6rem 1.1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(243, 190, 149, 0.9), rgba(233, 195, 170, 0.9));
+  color: #1d1b24;
+  border-color: rgba(120, 85, 55, 0.35);
+}
+
 .inventory-form {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -315,7 +387,7 @@ li {
 
 .inventory-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 0.9rem;
 }
 
@@ -326,7 +398,7 @@ li {
 
 .recipe-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 0.82rem;
 }
 
@@ -363,6 +435,13 @@ li {
 .recipe-body h3 {
   margin: 0 0 0.32rem;
   font-size: 1rem;
+}
+
+.recipe-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .recipe-body p {
@@ -491,8 +570,8 @@ li {
 }
 
 @media (max-width: 980px) {
-  .recipe-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  main {
+    width: calc(100% - 1.2rem);
   }
 }
 
@@ -570,6 +649,22 @@ li {
   justify-content: flex-end;
   gap: 0.5rem;
   margin-top: 0.9rem;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.icon-btn {
+  padding: 0.35rem 0.7rem;
+  border-radius: 12px;
+  background: #14141c;
+  color: #f6f6ff;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .alert {

@@ -11,6 +11,15 @@ angular
         calories: 430,
         protein: 24,
         ingredients: ["eggs", "tomato", "onion", "garlic", "olive oil"],
+        ingredientDetails: [
+          { name: "eggs", qty: "3" },
+          { name: "tomato", qty: "2" },
+          { name: "onion", qty: "1/2" },
+          { name: "garlic", qty: "2 cloves" },
+          { name: "olive oil", qty: "1 tbsp" },
+        ],
+        steps: ["Sauté onions and garlic in olive oil", "Add tomatoes and simmer", "Crack eggs and cook until set"],
+        videoUrl: "https://www.youtube.com/watch?v=8ZtInClXe1Q",
         image:
           "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=900&q=80",
         cuisineTags: ["mediterranean"],
@@ -22,6 +31,15 @@ angular
         calories: 510,
         protein: 26,
         ingredients: ["tofu", "noodles", "soy sauce", "carrot", "spring onion"],
+        ingredientDetails: [
+          { name: "tofu", qty: "200g" },
+          { name: "noodles", qty: "150g" },
+          { name: "soy sauce", qty: "2 tbsp" },
+          { name: "carrot", qty: "1" },
+          { name: "spring onion", qty: "2 stalks" },
+        ],
+        steps: ["Boil noodles", "Stir-fry tofu and veggies", "Toss with soy sauce and noodles"],
+        videoUrl: "https://www.youtube.com/watch?v=YJwQ8G4x8bE",
         image:
           "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80",
         cuisineTags: ["chinese", "japanese"],
@@ -33,6 +51,15 @@ angular
         calories: 540,
         protein: 23,
         ingredients: ["chickpea", "cucumber", "tomato", "feta", "olive oil"],
+        ingredientDetails: [
+          { name: "chickpea", qty: "1 cup cooked" },
+          { name: "cucumber", qty: "1/2" },
+          { name: "tomato", qty: "1" },
+          { name: "feta", qty: "1/4 cup" },
+          { name: "olive oil", qty: "1 tbsp" },
+        ],
+        steps: ["Chop veggies", "Toss chickpeas with veggies", "Top with feta and olive oil"],
+        videoUrl: "https://www.youtube.com/watch?v=cXkE0pBYQdU",
         image:
           "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80",
         cuisineTags: ["mediterranean"],
@@ -44,6 +71,15 @@ angular
         calories: 620,
         protein: 40,
         ingredients: ["chicken", "rice", "soy sauce", "broccoli", "ginger"],
+        ingredientDetails: [
+          { name: "chicken", qty: "200g" },
+          { name: "rice", qty: "1 cup cooked" },
+          { name: "soy sauce", qty: "2 tbsp" },
+          { name: "broccoli", qty: "1 cup" },
+          { name: "ginger", qty: "1 tsp" },
+        ],
+        steps: ["Cook rice", "Stir-fry chicken with ginger", "Add broccoli and soy sauce", "Combine with rice"],
+        videoUrl: "https://www.youtube.com/watch?v=H3eYq1cR0R8",
         image:
           "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80",
         cuisineTags: ["chinese"],
@@ -55,6 +91,15 @@ angular
         calories: 580,
         protein: 34,
         ingredients: ["paneer", "yogurt", "onion", "capsicum", "spices"],
+        ingredientDetails: [
+          { name: "paneer", qty: "200g" },
+          { name: "yogurt", qty: "2 tbsp" },
+          { name: "onion", qty: "1/2" },
+          { name: "capsicum", qty: "1" },
+          { name: "spices", qty: "1 tbsp tikka mix" },
+        ],
+        steps: ["Marinate paneer", "Skewer with veggies", "Roast or air-fry until charred"],
+        videoUrl: "https://www.youtube.com/watch?v=vUHpY40n2N8",
         image:
           "https://images.unsplash.com/photo-1604908811370-10d57d7ec7df?auto=format&fit=crop&w=900&q=80",
         cuisineTags: ["indian"],
@@ -66,6 +111,15 @@ angular
         calories: 590,
         protein: 38,
         ingredients: ["salmon", "rice", "cucumber", "avocado", "soy sauce"],
+        ingredientDetails: [
+          { name: "salmon", qty: "150g" },
+          { name: "rice", qty: "1 cup cooked" },
+          { name: "cucumber", qty: "1/2" },
+          { name: "avocado", qty: "1/2" },
+          { name: "soy sauce", qty: "2 tbsp" },
+        ],
+        steps: ["Cook rice", "Assemble bowl with salmon and veggies", "Drizzle soy sauce"],
+        videoUrl: "https://www.youtube.com/watch?v=nvQZQ0jrIS8",
         image:
           "https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=900&q=80",
         cuisineTags: ["japanese"],
@@ -102,7 +156,7 @@ angular
           inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
           cookLog: Array.isArray(parsed.cookLog) ? parsed.cookLog : [],
         };
-      } catch (err) {
+      } catch (_err) {
         return defaultState();
       }
     }
@@ -114,8 +168,8 @@ angular
     }
 
     const api = {
-      recipeLibrary,
       getState: () => state,
+      getRecipes: () => recipeLibrary,
       save: persist,
       reset() {
         state = defaultState();
@@ -216,7 +270,6 @@ angular
         <header class="topbar">
           <div>
             <h1>SoloFuel</h1>
-            <p>Simple daily nutrition support for solo living.</p>
           </div>
           <div class="profile-menu-wrap">
             <button class="profile-chip" type="button" ng-click="$ctrl.toggleProfileMenu()" aria-expanded="{{$ctrl.menuOpen}}">
@@ -235,20 +288,20 @@ angular
           <nav class="tabs">
             <button class="tab-button" ng-class="{active: $ctrl.tab === 'dashboard'}" ng-click="$ctrl.setTab('dashboard')">Dashboard</button>
             <button class="tab-button" ng-class="{active: $ctrl.tab === 'groceries'}" ng-click="$ctrl.setTab('groceries')">Groceries</button>
-            <button class="tab-button" ng-class="{active: $ctrl.tab === 'profile'}" ng-click="$ctrl.setTab('profile')">Profile</button>
+            <button class="tab-button" ng-class="{active: $ctrl.tab === 'recipes'}" ng-click="$ctrl.setTab('recipes')">Recipes</button>
             <button class="tab-button" ng-class="{active: $ctrl.tab === 'progress'}" ng-click="$ctrl.setTab('progress')">Progress</button>
           </nav>
 
           <section class="panel" ng-class="{active: $ctrl.tab === 'dashboard'}">
-            <progress-cards state="$ctrl.state" on-log="$ctrl.logRecipe(entry)" on-remove="$ctrl.removeCookEntry(index)" on-go-groceries="$ctrl.setTab('groceries')"></progress-cards>
+            <progress-cards state="$ctrl.state" refresh-key="$ctrl.refreshKey" on-log="$ctrl.logRecipe(entry)" on-remove="$ctrl.removeCookEntry(index)" on-open-recipe-form="$ctrl.openRecipeForm()"></progress-cards>
           </section>
 
           <section class="panel" ng-class="{active: $ctrl.tab === 'groceries'}">
             <groceries state="$ctrl.state" on-add="$ctrl.addInventory(item)" on-remove="$ctrl.removeInventory(item)" on-add-recipe="$ctrl.addRecipe(recipe)"></groceries>
           </section>
 
-          <section class="panel" ng-class="{active: $ctrl.tab === 'profile'}">
-            <profile-panel state="$ctrl.state" on-save="$ctrl.saveProfile(profile)"></profile-panel>
+          <section class="panel" ng-class="{active: $ctrl.tab === 'recipes'}">
+            <recipe-list state="$ctrl.state" on-add-recipe="$ctrl.addRecipe(recipe)" force-open="$ctrl.recipeFormOpen"></recipe-list>
           </section>
 
           <section class="panel" ng-class="{active: $ctrl.tab === 'progress'}">
@@ -266,6 +319,8 @@ angular
       this.tab = "dashboard";
       this.menuOpen = false;
       this.avatar = "?";
+      this.refreshKey = 0;
+      this.recipeFormOpen = 0;
 
       const updateAvatar = () => {
         const name = this.state.auth.name || "U";
@@ -290,8 +345,15 @@ angular
       };
 
       this.setTab = (tab) => {
+        const fromGroceries = this.tab === "groceries" && tab === "dashboard";
         this.tab = tab;
         this.menuOpen = false;
+        if (fromGroceries || tab === "dashboard") this.refreshKey += 1;
+      };
+
+      this.openRecipeForm = () => {
+        this.recipeFormOpen = Date.now();
+        this.tab = "recipes";
       };
 
       this.toggleProfileMenu = () => {
@@ -346,56 +408,19 @@ angular
     },
   })
   .component("progressCards", {
-    bindings: { state: "<", onLog: "&", onRemove: "&", onGoGroceries: "&" },
+    bindings: { state: "<", refreshKey: "<", onLog: "&", onRemove: "&", onOpenRecipeForm: "&" },
     template: `
-      <div class="card">
-        <h2>Today's Calorie Progress</h2>
-        <p>{{$ctrl.today.calories}} / {{$ctrl.state.profile.calorieGoal}} kcal</p>
-        <div class="progress-track"><div class="progress-fill" ng-style="{'width': $ctrl.caloriePct + '%'}"></div></div>
-      </div>
-      <div class="card">
-        <h2>Today's Protein Progress</h2>
-        <p>{{$ctrl.today.protein}} / {{$ctrl.state.profile.proteinGoal}} g</p>
-        <div class="progress-track"><div class="progress-fill protein" ng-style="{'width': $ctrl.proteinPct + '%'}"></div></div>
-      </div>
-      <div class="card wide">
-        <h2>Recommended Recipes</h2>
-        <p class="hint">Only recipes with all required groceries available are shown.</p>
-        <div class="recipe-grid">
-          <article class="recipe clickable" ng-repeat="recipe in $ctrl.recipes" ng-click="$ctrl.openRecipe(recipe)">
-            <img ng-src="{{recipe.image}}" alt="{{recipe.name}}" />
-            <div class="recipe-body">
-              <h3>{{recipe.name}}</h3>
-              <p>{{recipe.calories}} kcal • {{recipe.protein}}g protein</p>
-              <p class="tiny availability">Grocery available</p>
-              <p class="tiny">Ingredients: {{recipe.ingredients.join(', ')}}</p>
-            </div>
-          </article>
-          <div class="alert" ng-if="!$ctrl.recipes.length">
-            <span>Time to restock.</span>
-            <button type="button" class="ghost small" ng-click="$ctrl.onGoGroceries()">Go to Groceries</button>
-          </div>
+      <div class="progress-row">
+        <div class="card">
+          <h2>Today's Calorie Progress</h2>
+          <p>{{$ctrl.today.calories}} / {{$ctrl.state.profile.calorieGoal}} kcal</p>
+          <div class="progress-track"><div class="progress-fill" ng-style="{'width': $ctrl.caloriePct + '%'}"></div></div>
         </div>
-
-        <div class="modal-backdrop" ng-if="$ctrl.selected">
-          <div class="modal">
-            <h3>{{ $ctrl.selected.name }}</h3>
-            <p>{{ $ctrl.selected.calories }} kcal • {{ $ctrl.selected.protein }}g protein</p>
-            <p class="tiny">Cuisine: {{ $ctrl.selected.cuisineTags.join(', ') }}</p>
-            <h4>Ingredients</h4>
-            <ul class="modal-list">
-              <li ng-repeat="i in ($ctrl.selected.ingredientDetails || $ctrl.selected.ingredients)">
-                <span ng-if="i.name">{{i.name}}<span ng-if="i.qty"> — {{i.qty}}</span></span>
-                <span ng-if="!i.name">{{i}}</span>
-              </li>
-            </ul>
-            <div class="modal-actions">
-              <button type="button" class="ghost" ng-click="$ctrl.closeModal()">Cancel</button>
-              <button type="button" ng-click="$ctrl.addRecipe($ctrl.selected)">Cook This</button>
-            </div>
-          </div>
+        <div class="card">
+          <h2>Today's Protein Progress</h2>
+          <p>{{$ctrl.today.protein}} / {{$ctrl.state.profile.proteinGoal}} g</p>
+          <div class="progress-track"><div class="progress-fill protein" ng-style="{'width': $ctrl.proteinPct + '%'}"></div></div>
         </div>
-
         <div class="card wide subcard">
           <h3>Today's Cook Log</h3>
           <ul>
@@ -411,10 +436,70 @@ angular
           </ul>
         </div>
       </div>
+        <div class="card wide">
+        <div class="card-header">
+          <h2>Recommended Recipes</h2>
+          <button type="button" class="ghost big" ng-click="$ctrl.onOpenRecipeForm()">Add Recipe</button>
+        </div>
+        <p class="hint">Only recipes with all required groceries available are shown.</p>
+        <div class="recipe-grid">
+          <article class="recipe clickable" ng-repeat="recipe in $ctrl.recipes" ng-click="$ctrl.openRecipe(recipe)">
+            <img ng-src="{{recipe.image}}" alt="{{recipe.name}}" />
+            <div class="recipe-body">
+              <div class="recipe-top">
+                <h3>{{recipe.name}}</h3>
+                <span class="tag">{{recipe.dietTags[0] || 'flex'}}</span>
+              </div>
+              <p>{{recipe.calories}} kcal • {{recipe.protein}}g protein</p>
+              <p class="tiny availability">Grocery available</p>
+              <p class="tiny">Ingredients: {{recipe.ingredients.join(', ')}}</p>
+            </div>
+          </article>
+          <div class="alert" ng-if="!$ctrl.recipes.length">
+            <span>Time to restock.</span>
+            <button type="button" class="ghost small" ng-click="$ctrl.onGoGroceries()">Go to Groceries</button>
+          </div>
+        </div>
+
+        <div class="modal-backdrop" ng-if="$ctrl.selected">
+          <div class="modal">
+            <div class="modal-header">
+              <h3>{{ $ctrl.selected.name }}</h3>
+              <a ng-if="$ctrl.selected.videoUrl" class="icon-btn" ng-href="{{ $ctrl.selected.videoUrl }}" target="_blank" rel="noreferrer">Watch</a>
+            </div>
+            <p>{{ $ctrl.selected.calories }} kcal • {{ $ctrl.selected.protein }}g protein</p>
+            <p class="tiny">Cuisine: {{ $ctrl.selected.cuisineTags.join(', ') }} • {{ $ctrl.selected.dietTags[0] || 'flex' }}</p>
+            <h4>Ingredients</h4>
+            <ul class="modal-list">
+              <li ng-repeat="i in ($ctrl.selected.ingredientDetails || $ctrl.selected.ingredients)">
+                <span ng-if="i.name">{{i.name}}<span ng-if="i.qty"> — {{i.qty}}</span></span>
+                <span ng-if="!i.name">{{i}}</span>
+              </li>
+            </ul>
+            <h4>Steps</h4>
+            <ol class="modal-list">
+              <li ng-repeat="step in $ctrl.selected.steps">{{step}}</li>
+              <li ng-if="!$ctrl.selected.steps || !$ctrl.selected.steps.length">No steps provided.</li>
+            </ol>
+            <div class="modal-actions">
+              <button type="button" class="ghost" ng-click="$ctrl.closeModal()">Cancel</button>
+              <button type="button" ng-click="$ctrl.addRecipe($ctrl.selected)">Cook This</button>
+            </div>
+          </div>
+        </div>
+      </div>
     `,
     controller: function (StateService) {
       const sameDay = (a, b) =>
         a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+      this.$doCheck = () => {
+        if (this._prevLen !== this.state.cookLog.length) {
+          this._prevLen = this.state.cookLog.length;
+          this.buildTodayEntries();
+          computeToday();
+        }
+      };
 
       const computeToday = () => {
         const today = new Date();
@@ -434,7 +519,7 @@ angular
 
       const profileRecipes = () => {
         const { dietaryPreference, cuisine, cyclePhase, proteinGoal, calorieGoal } = this.state.profile;
-        return StateService.recipeLibrary
+        return StateService.getRecipes()
           .filter((r) => matchesDiet(r, dietaryPreference))
           .map((r) => {
             let score = 0;
@@ -454,6 +539,7 @@ angular
         this.recipes = profileRecipes().filter(hasAllIngredients).slice(0, 6);
         this.selected = null;
         this.buildTodayEntries();
+        this._prevLen = this.state.cookLog.length;
       };
 
       this.$onChanges = () => {
@@ -479,7 +565,9 @@ angular
             at: new Date().toISOString(),
           },
         });
+        this._prevLen = this.state.cookLog.length; // updated via service reference
         computeToday();
+        this.buildTodayEntries();
         this.closeModal();
       };
 
@@ -527,45 +615,6 @@ angular
           </div>
         </div>
       </div>
-
-      <div class="card wide">
-        <h2>Add Custom Recipe</h2>
-        <form class="recipe-form" ng-submit="$ctrl.addRecipe()">
-          <label>Name
-            <input ng-model="$ctrl.recipeForm.name" required />
-          </label>
-          <label>Calories
-            <input type="number" min="0" ng-model="$ctrl.recipeForm.calories" required />
-          </label>
-          <label>Protein (g)
-            <input type="number" min="0" ng-model="$ctrl.recipeForm.protein" required />
-          </label>
-          <label>Cuisine
-            <select ng-model="$ctrl.recipeForm.cuisineTags">
-              <option value="mediterranean">Mediterranean</option>
-              <option value="chinese">Chinese</option>
-              <option value="indian">Indian</option>
-              <option value="mexican">Mexican</option>
-              <option value="japanese">Japanese</option>
-              <option value="american">American</option>
-            </select>
-          </label>
-          <label>Dietary tag
-            <select ng-model="$ctrl.recipeForm.diet">
-              <option value="none">None</option>
-              <option value="vegetarian">Vegetarian</option>
-              <option value="vegan">Vegan</option>
-              <option value="pescatarian">Pescatarian</option>
-              <option value="eggitarian">Eggitarian</option>
-              <option value="high-protein">High Protein</option>
-            </select>
-          </label>
-          <label>Ingredients (one per line, format: name - quantity)
-            <textarea ng-model="$ctrl.recipeForm.ingredientsText" rows="5" placeholder="eggs - 3\ntomato - 2\nolive oil - 1 tbsp" required></textarea>
-          </label>
-          <button type="submit">Save Recipe</button>
-        </form>
-      </div>
     `,
     controller: function (StateService) {
       const matchesDiet = (recipe, preference) => {
@@ -576,7 +625,7 @@ angular
 
       const profileRecipes = (state) => {
         const { dietaryPreference, cuisine, cyclePhase, proteinGoal, calorieGoal } = state.profile;
-        return StateService.recipeLibrary
+        return StateService.getRecipes()
           .filter((r) => matchesDiet(r, dietaryPreference))
           .map((r) => {
             let score = 0;
@@ -593,18 +642,18 @@ angular
       this.$onInit = () => {
         this.newItem = "";
         this.buildSuggestions();
-        this.recipeForm = {
-          name: "",
-          calories: 0,
-          protein: 0,
-          cuisineTags: "mediterranean",
-          diet: "none",
-          ingredientsText: "",
-        };
+        this._prevInventoryLen = this.state.inventory.length;
       };
 
       this.$onChanges = () => {
         this.buildSuggestions();
+      };
+
+      this.$doCheck = () => {
+        if (this._prevInventoryLen !== this.state.inventory.length) {
+          this._prevInventoryLen = this.state.inventory.length;
+          this.buildSuggestions();
+        }
       };
 
       this.buildSuggestions = () => {
@@ -626,35 +675,219 @@ angular
         this.newItem = "";
         this.buildSuggestions();
       };
+    },
+  })
+  .component("recipeList", {
+    bindings: { state: "<", onAddRecipe: "&", forceOpen: "<" },
+    template: `
+      <div class="card wide">
+        <div class="card-header">
+          <h2>All Recipes</h2>
+          <button type="button" class="ghost big" title="Add Recipe" aria-label="Add Recipe" ng-click="$ctrl.openForm()">Add Recipe</button>
+        </div>
+        <div class="recipe-grid">
+          <article class="recipe clickable" ng-repeat="recipe in $ctrl.allRecipes" ng-click="$ctrl.openRecipe(recipe)">
+            <img ng-src="{{recipe.image}}" alt="{{recipe.name}}" />
+            <div class="recipe-body">
+                <div class="recipe-top">
+                  <h3>{{recipe.name}}</h3>
+                  <span class="tag">{{recipe.dietTags[0] || 'flex'}}</span>
+                </div>
+                <p>{{recipe.calories}} kcal • {{recipe.protein}}g protein</p>
+                <p class="tiny">Cuisine: {{recipe.cuisineTags.join(', ')}}</p>
+              </div>
+            </article>
+          </div>
+        </div>
 
-      this.addRecipe = () => {
-        const lines = (this.recipeForm.ingredientsText || "").split("\n").map((l) => l.trim()).filter(Boolean);
-        if (!lines.length) return;
-        const ingredientDetails = lines.map((line) => {
-          const [namePart, qtyPart] = line.split(/\s*[-:]\s*/);
-          return { name: (namePart || "").toLowerCase(), qty: qtyPart || "" };
-        });
+      <div class="card wide" ng-if="$ctrl.showForm" id="recipe-add-form">
+        <div class="card-header">
+          <h3>Add Recipe</h3>
+          <button type="button" class="ghost small" ng-click="$ctrl.closeForm()">Back to Recipes</button>
+        </div>
+        <form class="recipe-form" ng-submit="$ctrl.submit()">
+          <label>Name
+            <input ng-model="$ctrl.form.name" required />
+          </label>
+          <label>Calories
+            <input type="number" min="0" ng-model="$ctrl.form.calories" required />
+          </label>
+          <label>Protein (g)
+            <input type="number" min="0" ng-model="$ctrl.form.protein" required />
+          </label>
+          <label>Cuisine
+            <select ng-model="$ctrl.form.cuisineTags">
+              <option value="mediterranean">Mediterranean</option>
+              <option value="chinese">Chinese</option>
+              <option value="indian">Indian</option>
+              <option value="mexican">Mexican</option>
+              <option value="japanese">Japanese</option>
+              <option value="american">American</option>
+            </select>
+          </label>
+          <label>Dietary tag
+            <select ng-model="$ctrl.form.diet">
+              <option value="none">None</option>
+              <option value="vegetarian">Vegetarian</option>
+              <option value="vegan">Vegan</option>
+              <option value="pescatarian">Pescatarian</option>
+              <option value="eggitarian">Eggitarian</option>
+              <option value="high-protein">High Protein</option>
+            </select>
+          </label>
+          <label>Video link (YouTube / Instagram)
+            <input type="url" ng-model="$ctrl.form.videoUrl" placeholder="https://..." />
+          </label>
+          <label>Ingredients (one per line, format: name - quantity)
+            <textarea ng-model="$ctrl.form.ingredientsText" rows="4" required></textarea>
+          </label>
+          <label>Steps (one per line)
+            <textarea ng-model="$ctrl.form.stepsText" rows="4"></textarea>
+          </label>
+          <button type="submit">Save Recipe</button>
+        </form>
+      </div>
+
+      <div class="card wide">
+        <h3>Add Recipe Link</h3>
+        <form class="recipe-form inline" ng-submit="$ctrl.submitLink()">
+          <input type="url" ng-model="$ctrl.linkForm.url" placeholder="YouTube/Instagram link" required />
+          <input type="text" ng-model="$ctrl.linkForm.name" placeholder="Optional title" />
+          <button type="submit">Save Link</button>
+        </form>
+      </div>
+
+      <div class="modal-backdrop" ng-if="$ctrl.selected">
+        <div class="modal">
+          <div class="modal-header">
+            <h3>{{ $ctrl.selected.name }}</h3>
+            <a ng-if="$ctrl.selected.videoUrl" class="icon-btn" ng-href="{{ $ctrl.selected.videoUrl }}" target="_blank" rel="noreferrer">Watch</a>
+          </div>
+          <p>{{ $ctrl.selected.calories }} kcal • {{ $ctrl.selected.protein }}g protein</p>
+          <p class="tiny">Cuisine: {{ $ctrl.selected.cuisineTags.join(', ') }} • {{ $ctrl.selected.dietTags[0] || 'flex' }}</p>
+          <h4>Ingredients</h4>
+          <ul class="modal-list">
+            <li ng-repeat="i in ($ctrl.selected.ingredientDetails || $ctrl.selected.ingredients)">
+              <span ng-if="i.name">{{i.name}}<span ng-if="i.qty"> — {{i.qty}}</span></span>
+              <span ng-if="!i.name">{{i}}</span>
+            </li>
+          </ul>
+          <h4>Steps</h4>
+          <ol class="modal-list">
+            <li ng-repeat="step in $ctrl.selected.steps">{{step}}</li>
+            <li ng-if="!$ctrl.selected.steps || !$ctrl.selected.steps.length">No steps provided.</li>
+          </ol>
+          <div class="modal-actions">
+            <button type="button" class="ghost" ng-click="$ctrl.closeModal()">Close</button>
+          </div>
+        </div>
+      </div>
+    `,
+    controller: function (StateService) {
+      this.$onInit = () => {
+        this.allRecipes = [...StateService.getRecipes()];
+        this.showForm = false;
+        this.form = this.blankForm();
+        this.linkForm = { url: "", name: "" };
+        this.selected = null;
+        this._lastForce = this.forceOpen;
+      };
+
+      this.$onChanges = () => {
+        this.allRecipes = [...StateService.getRecipes()];
+        if (this.forceOpen && this.forceOpen !== this._lastForce) {
+          this.showForm = true;
+          this.selected = null;
+          this._lastForce = this.forceOpen;
+          this.scrollToForm();
+        }
+      };
+
+      this.openForm = () => {
+        this.showForm = true;
+        this.selected = null;
+        this.scrollToForm();
+      };
+
+      this.closeForm = () => {
+        this.showForm = false;
+      };
+
+      this.scrollToForm = () => {
+        setTimeout(() => {
+          const el = document.getElementById("recipe-add-form");
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 0);
+      };
+
+      this.blankForm = () => ({
+        name: "",
+        calories: 0,
+        protein: 0,
+        cuisineTags: "mediterranean",
+        diet: "none",
+        ingredientsText: "",
+        stepsText: "",
+        videoUrl: "",
+      });
+
+      this.submit = () => {
+        const ingredients = (this.form.ingredientsText || "")
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .map((line) => {
+            const [n, q] = line.split(/\s*[-:]\s*/);
+            return { name: (n || "").toLowerCase(), qty: q || "" };
+          });
+        const steps = (this.form.stepsText || "").split("\n").map((s) => s.trim()).filter(Boolean);
         const recipe = {
-          name: this.recipeForm.name,
-          calories: Number(this.recipeForm.calories),
-          protein: Number(this.recipeForm.protein),
-          ingredients: ingredientDetails.map((d) => d.name),
-          ingredientDetails,
+          name: this.form.name,
+          calories: Number(this.form.calories),
+          protein: Number(this.form.protein),
+          ingredients: ingredients.map((i) => i.name),
+          ingredientDetails: ingredients,
+          steps,
+          videoUrl: this.form.videoUrl || "",
           image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80",
-          cuisineTags: [this.recipeForm.cuisineTags],
+          cuisineTags: [this.form.cuisineTags],
           cycleTags: ["all"],
-          dietTags: this.recipeForm.diet === "none" ? [] : [this.recipeForm.diet],
+          dietTags: this.form.diet === "none" ? [] : [this.form.diet],
         };
         this.onAddRecipe({ recipe });
-        this.recipeForm = {
-          name: "",
+        this.form = this.blankForm();
+        this.showForm = false;
+        this.allRecipes = [...StateService.getRecipes()];
+      };
+
+      this.submitLink = () => {
+        const url = (this.linkForm.url || "").trim();
+        if (!url) return;
+        const name = this.linkForm.name || new URL(url).hostname;
+        const recipe = {
+          name,
           calories: 0,
           protein: 0,
-          cuisineTags: "mediterranean",
-          diet: "none",
-          ingredientsText: "",
+          ingredients: [],
+          ingredientDetails: [],
+          steps: [],
+          videoUrl: url,
+          image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80",
+          cuisineTags: ["american"],
+          cycleTags: ["all"],
+          dietTags: [],
         };
-        this.buildSuggestions();
+        this.onAddRecipe({ recipe });
+        this.linkForm = { url: "", name: "" };
+        this.allRecipes = [...StateService.getRecipes()];
+      };
+
+      this.openRecipe = (recipe) => {
+        this.selected = recipe;
+      };
+
+      this.closeModal = () => {
+        this.selected = null;
       };
     },
   })
@@ -831,42 +1064,6 @@ angular
             calories: t.calories,
             protein: t.protein,
             status: proteinStatus(t.protein, this.state.profile.proteinGoal),
-          }));
-      };
-    },
-  })
-  .component("cookLog", {
-    bindings: { state: "<", onRemove: "&" },
-    template: `
-      <div class="card wide">
-        <h2>Today's Cook Log</h2>
-        <ul>
-          <li ng-repeat="entry in $ctrl.todayEntries track by $index">
-            <span>
-              <strong>{{entry.name}}</strong>
-              <small>{{entry.time}}</small>
-            </span>
-            <span>{{entry.calories}} kcal, {{entry.protein}}g</span>
-            <button type="button" class="ghost small" ng-click="$ctrl.onRemove({index: $index})">Remove</button>
-          </li>
-          <li ng-if="!$ctrl.todayEntries.length">No meals logged today yet.</li>
-        </ul>
-      </div>
-    `,
-    controller: function () {
-      const sameDay = (a, b) =>
-        a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-
-      this.$onInit = () => this.build();
-      this.$onChanges = () => this.build();
-
-      this.build = () => {
-        const today = new Date();
-        this.todayEntries = this.state.cookLog
-          .filter((e) => sameDay(new Date(e.at), today))
-          .map((e) => ({
-            ...e,
-            time: new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           }));
       };
     },
